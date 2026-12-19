@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Courses{% endblock %}
+{% block heading %}Courses{% endblock %}
+{% block content %}
+<div class="grid-side">
+  <section class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">All courses</div>
+        <div class="card-sub">{{ courses|length }} courses</div>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>ID</th><th>Course</th><th>Credits</th><th>Department</th><th>Enrolled</th><th>Actions</th></tr></thead>
+        <tbody>
+        {% for c in courses %}
+          <tr>
+            <td>{{ c.course_id }}</td>
+            <td>{{ c.course_name }}</td>
+            <td>{{ c.credits }}</td>
+            <td>{{ c.dept_name }}</td>
+            <td><span class="badge badge-info">{{ c.enrolled }}</span></td>
+            <td class="actions">
+              <a class="btn btn-light btn-sm" href="{{ url_for('edit_course', course_id=c.course_id) }}">Edit</a>
+              <form method="post" action="{{ url_for('delete_course', course_id=c.course_id) }}"
+                    onsubmit="return confirm('Delete {{ c.course_name }}?');">
+                <button class="btn btn-danger btn-sm">Delete</button>
+              </form>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="6" class="empty">No courses yet.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-title" style="margin-bottom: 14px">Add course</div>
+    <form method="post" class="form-stack">
+      <div class="form-group"><label>Course name</label><input name="course_name" required maxlength="100"></div>
+      <div class="form-group"><label>Credits (1 – 6)</label><input type="number" name="credits" min="1" max="6" value="3" required></div>
+      <div class="form-group"><label>Department</label>
+        <select name="dept_id" required>
+          {% for d in departments %}<option value="{{ d.dept_id }}">{{ d.dept_name }}</option>{% endfor %}
+        </select>
+      </div>
+      <button class="btn btn-primary">Save course</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

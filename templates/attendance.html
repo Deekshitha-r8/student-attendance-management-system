@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}Mark Attendance{% endblock %}
+{% block heading %}Mark Attendance{% endblock %}
+{% block content %}
+<!-- Step 1: choose class, date and (optionally) department -->
+<section class="card">
+  <div class="card-header">
+    <div>
+      <div class="card-title">Step 1 · Select class and date</div>
+      <div class="card-sub">Pick a department to list only its students</div>
+    </div>
+    <a class="btn btn-light btn-sm" href="{{ url_for('attendance_records') }}">View records</a>
+  </div>
+  <form method="get" class="toolbar">
+    <div class="form-group"><label>Class</label>
+      <select name="class_id" required>
+        <option value="">-- Select class --</option>
+        {% for c in classes %}
+          <option value="{{ c.class_id }}" {{ 'selected' if c.class_id|string == class_id }}>
+            #{{ c.class_id }} · {{ c.room_no }} · {{ c.time_slot }} ({{ c.faculty_name }})
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-group"><label>Date</label><input type="date" name="date" value="{{ date }}" max="{{ today }}" required></div>
+    <div class="form-group"><label>Department</label>
+      <select name="dept_id">
+        <option value="">All students</option>
+        {% for d in departments %}
+          <option value="{{ d.dept_id }}" {{ 'selected' if d.dept_id|string == dept_id }}>{{ d.dept_name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button class="btn btn-primary">Load students</button>
+  </form>
+</section>
+
+<!-- Step 2: mark each student and save -->
+{% if class_id %}
+<section class="card">
+  <form method="post">
+    <input type="hidden" name="class_id" value="{{ class_id }}">
+    <input type="hidden" name="date" value="{{ date }}">
+    <input type="hidden" name="dept_id" value="{{ dept_id }}">
+
+    <div class="card-header">
+      <div>
+        <div class="card-title">Step 2 · Mark Present / Absent</div>
+        <div class="card-sub">{{ date }} · Present: <b id="presentCount">0</b> / {{ students|length }}</div>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn btn-light btn-sm" onclick="markAll('present')">All present</button>
+        <button type="button" class="btn btn-light btn-sm" onclick="markAll('absent')">All absent</button>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>ID</th><th>Student</th><th>Status</th><th>Note (optional)</th></tr></thead>
+        <tbody>
+        {% for s in students %}
+          {% set current = s.status or 'Present' %}
+          {% set note = s.remarks.split(' - ', 1)[1] if s.remarks and ' - ' in s.remarks else '' %}
+          <tr>
+            <td>{{ s.student_id }}</td>
+            <td>{{ s.name }}{% if s.status %} <span class="badge badge-warn">saved</span>{% endif %}</td>
+            <td>
+              <div class="toggle-group">
+                <input type="radio" class="present" id="p{{ s.student_id }}" name="status_{{ s.student_id }}" value="Present" {{ 'checked' if current == 'Present' }}>
+                <label for="p{{ s.student_id }}">Present</label>
+                <input type="radio" class="absent" id="a{{ s.student_id }}" name="status_{{ s.student_id }}" value="Absent" {{ 'checked' if current == 'Absent' }}>
+                <label for="a{{ s.student_id }}">Absent</label>
+              </div>
+            </td>
+            <td><input name="note_{{ s.student_id }}" value="{{ note }}" maxlength="200" placeholder="e.g. Medical leave"></td>
+          </tr>
+        {% else %}
+          <tr><td colspan="4" class="empty">No students in this department.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if students %}
+      <div class="form-actions"><button class="btn btn-primary">Save attendance</button></div>
+    {% endif %}
+  </form>
+</section>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Tick every "present" or every "absent" radio button
+  function markAll(kind) {
+    document.querySelectorAll('input.' + kind).forEach(r => r.checked = true);
+    countPresent();
+  }
+  // Live count of students marked present
+  function countPresent() {
+    const box = document.getElementById('presentCount');
+    if (box) box.textContent = document.querySelectorAll('input.present:checked').length;
+  }
+  document.querySelectorAll('input.present, input.absent').forEach(r => r.onchange = countPresent);
+  countPresent();
+</script>
+{% endblock %}

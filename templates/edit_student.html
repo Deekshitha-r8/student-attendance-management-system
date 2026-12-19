@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Edit Student{% endblock %}
+{% block heading %}Edit Student · ID {{ s.student_id }}{% endblock %}
+{% block content %}
+<section class="card" style="max-width: 560px">
+  {% include "student_form.html" %}
+  <a class="btn btn-light" style="margin-top: 10px" href="{{ url_for('students') }}">Cancel</a>
+</section>
+{% endblock %}

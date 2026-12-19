@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Classes{% endblock %}
+{% block heading %}Classes{% endblock %}
+{% block content %}
+<div class="grid-side">
+  <section class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">Class details</div>
+        <div class="card-sub">Each class is conducted by one faculty member (Faculty 1 : N Class)</div>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Class</th><th>Room</th><th>Time slot</th><th>Faculty</th><th>Actions</th></tr></thead>
+        <tbody>
+        {% for c in classes %}
+          <tr>
+            <td>#{{ c.class_id }}</td>
+            <td><span class="badge badge-muted">{{ c.room_no }}</span></td>
+            <td>{{ c.time_slot }}</td>
+            <td>{{ c.faculty_name }}<br><span class="hint">{{ c.designation }}</span></td>
+            <td class="actions">
+              <a class="btn btn-light btn-sm" href="{{ url_for('attendance', class_id=c.class_id) }}">Take attendance</a>
+              <form method="post" action="{{ url_for('delete_class', class_id=c.class_id) }}"
+                    onsubmit="return confirm('Delete class #{{ c.class_id }}?');">
+                <button class="btn btn-danger btn-sm">Delete</button>
+              </form>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="5" class="empty">No classes yet.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-title" style="margin-bottom: 14px">Create class</div>
+    <form method="post" class="form-stack">
+      <div class="form-group"><label>Room number</label><input name="room_no" required maxlength="20" placeholder="e.g. A-201"></div>
+      <div class="form-group"><label>Faculty</label>
+        <select name="faculty_id" required>
+          {% for f in faculty %}<option value="{{ f.faculty_id }}">{{ f.name }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="form-group"><label>Day</label>
+        <select name="day">{% for d in ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] %}<option>{{ d }}</option>{% endfor %}</select>
+      </div>
+      <div class="row-2">
+        <div class="form-group"><label>Start</label><input type="time" name="start" value="09:00" required></div>
+        <div class="form-group"><label>End</label><input type="time" name="end" value="10:00" required></div>
+      </div>
+      <button class="btn btn-primary">Create class</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

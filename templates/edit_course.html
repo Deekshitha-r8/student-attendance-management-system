@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Edit Course{% endblock %}
+{% block heading %}Edit Course{% endblock %}
+{% block content %}
+<section class="card" style="max-width: 560px">
+  <form method="post" class="form-stack">
+    <div class="form-group"><label>Course name</label><input name="course_name" value="{{ course.course_name }}" required maxlength="100"></div>
+    <div class="form-group"><label>Credits (1 – 6)</label><input type="number" name="credits" min="1" max="6" value="{{ course.credits }}" required></div>
+    <div class="form-group"><label>Department</label>
+      <select name="dept_id" required>
+        {% for d in departments %}
+          <option value="{{ d.dept_id }}" {{ 'selected' if d.dept_id == course.dept_id }}>{{ d.dept_name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-primary">Update</button>
+      <a class="btn btn-light" href="{{ url_for('courses') }}">Cancel</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

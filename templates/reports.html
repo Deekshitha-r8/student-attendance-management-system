@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Reports{% endblock %}
+{% block heading %}Attendance Report{% endblock %}
+{% block content %}
+<section class="card">
+  <div class="card-header">
+    <div>
+      <div class="card-title">Attendance percentage of every student</div>
+      <div class="card-sub">Attendance % = (Present days ÷ Total records) × 100 · minimum 75%</div>
+    </div>
+    <div class="actions">
+      <a class="btn {{ 'btn-primary' if show == 'all' else 'btn-light' }} btn-sm" href="{{ url_for('reports') }}">All students</a>
+      <a class="btn {{ 'btn-primary' if show == 'low' else 'btn-light' }} btn-sm" href="{{ url_for('reports', show='low') }}">Below 75%</a>
+      <button class="btn btn-light btn-sm" onclick="window.print()">Print</button>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>ID</th><th>Name</th><th>Department</th><th>Present</th><th>Total</th><th>Attendance</th><th>Status</th></tr></thead>
+      <tbody>
+      {% for r in rows %}
+        {% set p = r.percentage or 0 %}
+        <tr>
+          <td>{{ r.student_id }}</td>
+          <td><a href="{{ url_for('student_report', student_id=r.student_id) }}">{{ r.name }}</a></td>
+          <td>{{ r.dept_name }}</td>
+          <td>{{ r.present_days }}</td>
+          <td>{{ r.total_days }}</td>
+          <td>
+            <div style="display: flex; align-items: center; gap: 10px">
+              <div class="progress" style="width: 100px"><span class="{{ 'low' if p < 75 }}" style="width: {{ p }}%"></span></div>
+              <b>{{ p }}%</b>
+            </div>
+          </td>
+          <td>
+            {% if r.total_days == 0 %}<span class="badge badge-muted">No records</span>
+            {% elif p < 75 %}<span class="badge badge-danger">Shortage</span>
+            {% else %}<span class="badge badge-success">Eligible</span>{% endif %}
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="7" class="empty">No students to show.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

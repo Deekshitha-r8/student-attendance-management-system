@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block heading %}Dashboard{% endblock %}
+{% block content %}
+<div class="stats">
+  {% set icons = {
+      'students': '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+      'faculty': '<circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/>',
+      'courses': '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
+      'departments': '<path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/>'} %}
+  {% for key, label, value in [('students', 'Total Students', stats.students),
+                               ('faculty', 'Total Faculty', stats.faculty),
+                               ('courses', 'Total Courses', stats.courses),
+                               ('departments', 'Total Departments', stats.departments)] %}
+  <a class="stat" href="{{ url_for(key) }}">
+    <div class="stat-icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">{{ icons[key]|safe }}</svg></div>
+    <div>
+      <div class="stat-value">{{ value }}</div>
+      <div class="stat-label">{{ label }}</div>
+    </div>
+  </a>
+  {% endfor %}
+</div>
+
+<div class="grid-2">
+  <section class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">Attendance Overview</div>
+        <div class="card-sub">Daily attendance for the last {{ days|length }} recorded days</div>
+      </div>
+      <a href="{{ url_for('attendance') }}" class="btn btn-primary btn-sm">Mark Attendance</a>
+    </div>
+    {% for d in days %}
+    <div class="bar-row">
+      <span class="bar-label">{{ d.date.strftime('%a, %d %b') }}</span>
+      <div class="progress"><span class="{{ 'low' if d.pct < 75 }}" style="width: {{ d.pct }}%"></span></div>
+      <span class="bar-val">{{ d.pct }}%</span>
+    </div>
+    {% else %}
+    <p class="card-sub">No attendance recorded yet.</p>
+    {% endfor %}
+  </section>
+
+  <section class="card">
+    <div class="card-title">Overall Attendance</div>
+    <div class="big-number">{{ overall_pct }}%</div>
+    <div class="progress" style="margin: 8px 0 18px"><span style="width: {{ overall_pct }}%"></span></div>
+    <dl class="info-list">
+      <dt>Total records</dt><dd>{{ overall.total }}</dd>
+      <dt>Present</dt><dd><span class="badge badge-success">{{ overall.present }}</span></dd>
+      <dt>Absent</dt><dd><span class="badge badge-danger">{{ overall.total - overall.present }}</span></dd>
+      <dt>Below 75%</dt><dd><span class="badge badge-warn">{{ low|length }} students</span></dd>
+    </dl>
+  </section>
+</div>
+
+<section class="card" style="margin-top: 22px">
+  <div class="card-header">
+    <div>
+      <div class="card-title">Attendance Shortage (below 75%)</div>
+      <div class="card-sub">Read from the view <code>vw_attendance_summary</code></div>
+    </div>
+    <a href="{{ url_for('reports', show='low') }}" class="btn btn-light btn-sm">Full report</a>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>ID</th><th>Name</th><th>Department</th><th>Present / Total</th><th>Attendance</th></tr></thead>
+      <tbody>
+      {% for s in low %}
+        <tr>
+          <td>{{ s.student_id }}</td>
+          <td><a href="{{ url_for('student_report', student_id=s.student_id) }}">{{ s.name }}</a></td>
+          <td>{{ s.dept_name }}</td>
+          <td>{{ s.present_days }} / {{ s.total_days }}</td>
+          <td><span class="badge badge-danger">{{ s.percentage }}%</span></td>
+        </tr>
+      {% else %}
+        <tr><td colspan="5" class="empty">All students have 75% or more attendance.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

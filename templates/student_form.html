@@ -1,0 +1,22 @@
+{# Same form is used to add a student and to edit one (s is empty when adding) #}
+<form method="post" class="form-stack">
+  <div class="form-group"><label>Full name</label><input name="name" value="{{ s.name if s }}" required maxlength="100"></div>
+  <div class="form-group"><label>Email</label><input type="email" name="email" value="{{ s.email if s }}" required maxlength="100"></div>
+  <div class="row-2">
+    <div class="form-group"><label>Phone</label><input name="phone" value="{{ s.phone if s }}" required pattern="[0-9]{10}" title="10-digit number"></div>
+    <div class="form-group"><label>Date of birth</label><input type="date" name="dob" value="{{ s.dob if s }}" required></div>
+  </div>
+  <div class="row-2">
+    <div class="form-group"><label>Gender</label>
+      <select name="gender" required>
+        {% for g in ['Male', 'Female', 'Other'] %}<option {{ 'selected' if s and s.gender == g }}>{{ g }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="form-group"><label>Department</label>
+      <select name="dept_id" required>
+        {% for d in departments %}<option value="{{ d.dept_id }}" {{ 'selected' if s and s.dept_id == d.dept_id }}>{{ d.dept_name }}</option>{% endfor %}
+      </select>
+    </div>
+  </div>
+  <button class="btn btn-primary">{{ 'Update student' if s else 'Save student' }}</button>
+</form>

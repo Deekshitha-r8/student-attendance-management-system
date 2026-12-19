@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}Student Report{% endblock %}
+{% block heading %}Student Report{% endblock %}
+{% block content %}
+<div class="grid-2">
+  <section class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">{{ s.name }}</div>
+        <div class="card-sub">Student ID {{ s.student_id }}</div>
+      </div>
+      <div class="actions">
+        <a class="btn btn-light btn-sm" href="{{ url_for('edit_student', student_id=s.student_id) }}">Edit</a>
+        <button class="btn btn-light btn-sm" onclick="window.print()">Print</button>
+      </div>
+    </div>
+    <dl class="info-list">
+      <dt>Email</dt><dd>{{ s.email }}</dd>
+      <dt>Phone</dt><dd>{{ s.phone }}</dd>
+      <dt>Date of birth</dt><dd>{{ s.dob|date }}</dd>
+      <dt>Gender</dt><dd>{{ s.gender }}</dd>
+      <dt>Department</dt><dd>{{ s.dept_name }}</dd>
+      <dt>Location</dt><dd>{{ s.location }}</dd>
+    </dl>
+  </section>
+
+  <section class="card">
+    <div class="card-title">Attendance</div>
+    <div class="card-sub">From stored procedure <code>get_attendance_percentage</code></div>
+    <div class="big-number" style="color: {{ 'var(--danger)' if percentage < 75 else 'var(--navy)' }}">{{ percentage }}%</div>
+    <div class="progress" style="margin: 8px 0 18px"><span class="{{ 'low' if percentage < 75 }}" style="width: {{ percentage }}%"></span></div>
+    <dl class="info-list">
+      <dt>Present days</dt><dd><span class="badge badge-success">{{ present }}</span></dd>
+      <dt>Absent days</dt><dd><span class="badge badge-danger">{{ history|length - present }}</span></dd>
+      <dt>Total records</dt><dd>{{ history|length }}</dd>
+      <dt>Status</dt>
+      <dd>
+        {% if not history %}<span class="badge badge-muted">No records</span>
+        {% elif percentage < 75 %}<span class="badge badge-danger">Shortage</span>
+        {% else %}<span class="badge badge-success">Eligible</span>{% endif %}
+      </dd>
+    </dl>
+  </section>
+</div>
+
+<section class="card" style="margin-top: 22px">
+  <div class="card-title" style="margin-bottom: 12px">Marks &amp; grades</div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Class</th><th>Faculty</th><th>Marks</th><th>Grade</th></tr></thead>
+      <tbody>
+      {% for m in marks %}
+        <tr>
+          <td>#{{ m.class_id }} · {{ m.room_no }} · {{ m.time_slot }}</td>
+          <td>{{ m.faculty_name }}</td>
+          <td><b>{{ m.marks|round(1) }}</b> / 100</td>
+          <td><span class="badge {{ 'badge-danger' if m.grade == 'F' else 'badge-info' }}">{{ m.grade }}</span></td>
+        </tr>
+      {% else %}
+        <tr><td colspan="4" class="empty">No marks recorded.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-title" style="margin-bottom: 12px">Courses enrolled</div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Course</th><th>Credits</th><th>Enrolled on</th><th>Status</th></tr></thead>
+      <tbody>
+      {% for c in courses %}
+        <tr><td>{{ c.course_name }}</td><td>{{ c.credits }}</td><td>{{ c.enroll_date|date }}</td><td><span class="badge badge-muted">{{ c.status }}</span></td></tr>
+      {% else %}
+        <tr><td colspan="4" class="empty">Not enrolled in any course.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-title" style="margin-bottom: 12px">Attendance history</div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Date</th><th>Day</th><th>Status</th><th>Remarks</th></tr></thead>
+      <tbody>
+      {% for h in history %}
+        <tr>
+          <td>{{ h.date|date }}</td>
+          <td>{{ h.date.strftime('%A') }}</td>
+          <td><span class="badge {{ 'badge-success' if h.status == 'Present' else 'badge-danger' }}">{{ h.status }}</span></td>
+          <td>{{ h.remarks }}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="4" class="empty">No attendance records.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

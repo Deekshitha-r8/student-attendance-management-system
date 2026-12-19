@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Attendance Records{% endblock %}
+{% block heading %}Attendance Records{% endblock %}
+{% block content %}
+<section class="card">
+  <div class="card-header">
+    <div>
+      <div class="card-title">Records for {{ date }}</div>
+      <div class="card-sub">
+        <span class="badge badge-success">{{ present }} present</span>
+        <span class="badge badge-danger">{{ records|length - present }} absent</span>
+      </div>
+    </div>
+    <div class="actions">
+      <form method="get" class="toolbar">
+        <input type="date" name="date" value="{{ date }}">
+        <button class="btn btn-primary">Show</button>
+      </form>
+      <a class="btn btn-light" href="{{ url_for('attendance') }}">Mark attendance</a>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Student ID</th><th>Name</th><th>Status</th><th>Remarks</th></tr></thead>
+      <tbody>
+      {% for r in records %}
+        <tr>
+          <td>{{ r.student_id }}</td>
+          <td><a href="{{ url_for('student_report', student_id=r.student_id) }}">{{ r.name }}</a></td>
+          <td><span class="badge {{ 'badge-success' if r.status == 'Present' else 'badge-danger' }}">{{ r.status }}</span></td>
+          <td>{{ r.remarks }}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="4" class="empty">No attendance saved for this date.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

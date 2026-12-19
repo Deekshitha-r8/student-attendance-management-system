@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Marks{% endblock %}
+{% block heading %}Marks{% endblock %}
+{% block content %}
+<div class="grid-side">
+  <section class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">Student marks</div>
+        <div class="card-sub">{{ marks|length }} entries · grades are set by a MySQL trigger</div>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Student</th><th>Class</th><th>Marks</th><th>Grade</th><th></th></tr></thead>
+        <tbody>
+        {% for m in marks %}
+          <tr>
+            <td>{{ m.student_id }} - <a href="{{ url_for('student_report', student_id=m.student_id) }}">{{ m.name }}</a></td>
+            <td>#{{ m.class_id }} · {{ m.room_no }} · {{ m.time_slot }}</td>
+            <td><b>{{ m.marks|round(1) }}</b> / 100</td>
+            <td><span class="badge {{ 'badge-danger' if m.grade == 'F' else 'badge-info' }}">{{ m.grade }}</span></td>
+            <td>
+              <form method="post" action="{{ url_for('delete_marks', marks_id=m.marks_id) }}"
+                    onsubmit="return confirm('Delete this marks entry?');">
+                <button class="btn btn-danger btn-sm">Delete</button>
+              </form>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="5" class="empty">No marks entered yet.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-title" style="margin-bottom: 14px">Enter marks</div>
+    <form method="post" class="form-stack">
+      <div class="form-group"><label>Student</label>
+        <select name="student_id" required>
+          {% for s in students %}<option value="{{ s.student_id }}">{{ s.student_id }} - {{ s.name }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="form-group"><label>Class</label>
+        <select name="class_id" required>
+          {% for c in classes %}<option value="{{ c.class_id }}">#{{ c.class_id }} · {{ c.room_no }} · {{ c.time_slot }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="form-group"><label>Marks (0 – 100)</label><input type="number" name="marks" min="0" max="100" step="0.5" required></div>
+      <p class="hint">Grade scale: O ≥ 90, A+ ≥ 80, A ≥ 70, B+ ≥ 60, B ≥ 55, C ≥ 50, P ≥ 40, F &lt; 40.
+        Entering marks again for the same student and class updates them.</p>
+      <button class="btn btn-primary">Save marks</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

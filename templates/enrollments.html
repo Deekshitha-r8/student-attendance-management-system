@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Enrollments{% endblock %}
+{% block heading %}Enrollments{% endblock %}
+{% block content %}
+<div class="grid-side">
+  <section class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">Student – Course enrollments</div>
+        <div class="card-sub">Enrollment table resolves the M:N relationship between Student and Course</div>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>ID</th><th>Student</th><th>Course</th><th>Enrolled on</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+        {% for e in enrollments %}
+          <tr>
+            <td>{{ e.enrollment_id }}</td>
+            <td>{{ e.student_id }} - {{ e.name }}</td>
+            <td>{{ e.course_name }}</td>
+            <td>{{ e.enroll_date|date }}</td>
+            <td><span class="badge {{ {'Active': 'badge-success', 'Completed': 'badge-info', 'Dropped': 'badge-muted'}[e.status] }}">{{ e.status }}</span></td>
+            <td>
+              <form method="post" action="{{ url_for('delete_enrollment', enrollment_id=e.enrollment_id) }}"
+                    onsubmit="return confirm('Remove this enrollment?');">
+                <button class="btn btn-danger btn-sm">Delete</button>
+              </form>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="6" class="empty">No enrollments yet.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-title" style="margin-bottom: 14px">Enroll a student</div>
+    <form method="post" class="form-stack">
+      <div class="form-group"><label>Student</label>
+        <select name="student_id" required>
+          {% for s in students %}<option value="{{ s.student_id }}">{{ s.student_id }} - {{ s.name }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="form-group"><label>Course</label>
+        <select name="course_id" required>
+          {% for c in courses %}<option value="{{ c.course_id }}">{{ c.course_name }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="row-2">
+        <div class="form-group"><label>Date</label><input type="date" name="enroll_date" value="{{ today }}" required></div>
+        <div class="form-group"><label>Status</label>
+          <select name="status">{% for st in ['Active', 'Completed', 'Dropped'] %}<option>{{ st }}</option>{% endfor %}</select>
+        </div>
+      </div>
+      <button class="btn btn-primary">Enroll</button>
+    </form>
+  </section>
+</div>
+{% endblock %}
